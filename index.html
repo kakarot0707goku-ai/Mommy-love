@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080716">
+<title>A Galaxy of I Love You — In Every Language, For Baka</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#080716;color:#fff;font-family:Georgia,serif}
+body{overflow-x:hidden;background:radial-gradient(ellipse at 50% 45%,#24113d 0,#100b25 45%,#070611 100%)}
+main{position:relative;z-index:1}.page{min-height:100svh;display:grid;place-items:center;padding:42px 16px;text-align:center}
+.wrap{width:min(900px,100%)}.eyebrow{font:10px Arial,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#e6a8d9}
+h1{font-size:clamp(2.9rem,11vw,6.5rem);line-height:.96;margin:20px 0;text-shadow:0 0 38px #b45cff66}
+h2{font-size:clamp(2rem,7vw,3.6rem);line-height:1.1;margin:15px 0}.pink{color:#ff91c8}
+p{font:14px/1.9 Arial,sans-serif;color:#e2d8ed;max-width:650px;margin:16px auto}
+button{border:1px solid #eaa3df;border-radius:40px;padding:14px 22px;background:linear-gradient(135deg,#7b328e,#bd397b);color:white;font:11px Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;cursor:pointer;box-shadow:0 0 28px #d15bce44;margin:8px}
+button:hover{filter:brightness(1.2);transform:translateY(-2px)}button:focus-visible{outline:2px solid white;outline-offset:4px}
+#universe{width:100%;height:min(67vh,620px);min-height:390px;display:block;border:1px solid #76518d;border-radius:24px;background:radial-gradient(ellipse at center,#24133b 0,#100c24 62%,#090716 100%);box-shadow:0 20px 90px #0009}
+.note{padding:25px 22px;border:1px solid #76518d;background:#171027cc;border-radius:18px;max-width:690px;margin:25px auto;box-shadow:0 12px 55px #0006}
+.note p{font-size:15px}.hidden{display:none!important}
+#status{font:12px Arial,sans-serif;color:#f5b9df;min-height:22px}
+footer{font:10px Arial,sans-serif;letter-spacing:.2em;color:#a995b7;margin-top:26px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="page">
+<div class="wrap">
+<div class="eyebrow">Somewhere in a universe full of stars</div>
+<h1>For <span class="pink">Baka</span> ✦</h1>
+<p>If I could gather every little feeling I have for you, I think it would look something like this.</p>
+<canvas id="universe" aria-label="Animated galaxy where glowing I love you messages gather to form a flower"></canvas>
+<p id="status">Little “I love yous” in many languages, waiting to bloom into one flower…</p>
+<button id="gather">Gather my words into a flower ✿</button>
+<button id="again" class="hidden">Let the galaxy bloom again ↻</button>
+<div id="message" class="note hidden">
+<div class="eyebrow">A message written in starlight</div>
+<h2>You are my <span class="pink">favourite kind of magic.</span></h2>
+<p>Baka, if every “I love you” were a star, I would give you a whole galaxy. And if every one of those stars could become a flower, I would make you a garden that never stops blooming.</p>
+<p>You are important to me in ways I cannot always explain. It is in the little things: the thought of you, the smile a message can bring, and how an ordinary day can hold a special moment just because you are part of it.</p>
+<p>I don't need you to be perfect, and I don't expect every day to be a fairytale. I just want you to know that you are appreciated, your happiness matters, your dreams matter, and you deserve to feel loved and valued.</p>
+<p class="pink">So whenever you see a flower, I hope you remember this: there are a thousand little ways to say “I love you”—and I would still keep finding one more.</p>
+<p>Happy New Year, Baka. May your days bloom with happiness, and may you never forget how precious you are. ♥</p>
+</div>
+<footer>ONE GALAXY · LOVE IN MANY LANGUAGES · ONE FLOWER · FOR BAKA</footer>
+</div>
+</section>
+</main>
+<script>
+const canvas=document.getElementById('universe'),ctx=canvas.getContext('2d');
+let W=0,H=0,dpr=1,started=false,formed=false,startTime=0,particles=[],stars=[],raf=0;
+const loveWords=[
+ 'I LOVE YOU','JE T’AIME','TE AMO','ICH LIEBE DICH','TI AMO',
+ '愛してる','사랑해','我爱你','Я ТЕБЯ ЛЮБЛЮ','मैं तुमसे प्यार करता हूँ',
+ 'நான் உன்னை காதலிக்கிறேன்','నేను నిన్ను ప్రేమిస్తున్నాను','أحبك',
+ '我愛你','ฉันรักคุณ','SENI SEVIYORUM','EU TE AMO','ANAA BAHEBAK',
+ 'VOLIM TE','KALBIMDESIN'
+];
+function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);init()}
+function rand(a,b){return a+Math.random()*(b-a)}
+function flowerPoint(i,n){ // five soft heart-shaped petals, arranged around centre
+ const t=i/n*Math.PI*2;
+ const rr=Math.pow(Math.abs(Math.sin(2.5*t)),.7)*Math.min(W,H)*.285+Math.min(W,H)*.035;
+ return {x:W/2+Math.cos(t)*rr*.92,y:H*.48+Math.sin(t)*rr*1.03};
+}
+function init(){
+ stars=Array.from({length:170},()=>({x:rand(0,W),y:rand(0,H),r:rand(.4,1.7),phase:rand(0,6.28),speed:rand(.5,1.8)}));
+ particles=Array.from({length:112},(_,i)=>{
+  const a=rand(0,Math.PI*2),rad=rand(35,Math.min(W,H)*.48);
+  const target=flowerPoint(i,112);
+  return {x:W/2+Math.cos(a)*rad,y:H/2+Math.sin(a)*rad,ox:W/2+Math.cos(a)*rad,oy:H/2+Math.sin(a)*rad,
+   tx:target.x,ty:target.y,delay:rand(0,.8),phase:rand(0,6.28),size:rand(9,13),hue:rand(305,350),index:i,word:loveWords[i%loveWords.length]};
+ });
+}
+function draw(ts){
+ ctx.clearRect(0,0,W,H);
+ // distant galaxy haze
+ const g=ctx.createRadialGradient(W/2,H*.48,8,W/2,H*.48,Math.min(W,H)*.48);
+ g.addColorStop(0,'rgba(199,93,221,.14)');g.addColorStop(.5,'rgba(101,65,166,.07)');g.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ stars.forEach(s=>{const a=.25+.65*(.5+.5*Math.sin(ts*.001*s.speed+s.phase));ctx.globalAlpha=a;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;
+ // spiral galaxy arms
+ if(!formed){for(let arm=0;arm<3;arm++){ctx.beginPath();for(let j=0;j<90;j++){const t=j/90*4.6*Math.PI+ts*.00013,rad=j/90*Math.min(W,H)*.34;const x=W/2+Math.cos(t+arm*2.094)*rad,y=H*.48+Math.sin(t+arm*2.094)*rad*.65;j?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.strokeStyle='rgba(210,139,239,.13)';ctx.lineWidth=2;ctx.stroke()}}
+ particles.forEach(p=>{
+  let x=p.ox,y=p.oy;
+  if(started){const elapsed=Math.max(0,(ts-startTime)/2100-p.delay);const q=Math.min(1,elapsed);const ease=q*q*(3-2*q);x=p.ox+(p.tx-p.ox)*ease;y=p.oy+(p.ty-p.oy)*ease;if(q<1){x+=Math.sin(ts*.003+p.phase)*(1-q)*18;y+=Math.cos(ts*.002+p.phase)*(1-q)*18}}
+  else {const orbit=ts*.00016+p.phase;x+=Math.cos(orbit)*9;y+=Math.sin(orbit*1.4)*7}
+  ctx.save();ctx.translate(x,y);ctx.rotate(started?0:Math.sin(ts*.001+p.phase)*.2);
+  ctx.font=`${p.size}px Georgia`;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.shadowColor=`hsla(${p.hue},100%,75%,.9)`;ctx.shadowBlur=started?12:7;ctx.fillStyle=`hsl(${p.hue},95%,${started?82:75}%)`;ctx.fillText(p.word,0,0);ctx.restore();
+ });
+ // central glow and little stem when formed
+ if(started){const progress=Math.min(1,(ts-startTime)/3000);ctx.save();ctx.globalAlpha=progress;ctx.shadowColor='#ff8dcc';ctx.shadowBlur=25;ctx.strokeStyle='#a9e6b0';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W/2,H*.48+Math.min(W,H)*.245);ctx.quadraticCurveTo(W/2+7,H*.48+Math.min(W,H)*.285,W/2,H*.48+Math.min(W,H)*.315);ctx.stroke();ctx.restore()}
+ raf=requestAnimationFrame(draw);
+}
+function gather(){if(formed){started=false;formed=false;document.getElementById('message').classList.add('hidden');document.getElementById('gather').classList.remove('hidden');document.getElementById('again').classList.add('hidden');document.getElementById('status').textContent='The stars are wandering through the galaxy again…';return}
+ started=true;formed=true;startTime=performance.now();document.getElementById('gather').classList.add('hidden');document.getElementById('again').classList.remove('hidden');document.getElementById('status').textContent='Every little “I love you” is finding its place…';setTimeout(()=>{document.getElementById('message').classList.remove('hidden');document.getElementById('message').scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('status').textContent='A galaxy of little words, blooming into one flower—for you, Baka. ♥'},3900)}
+document.getElementById('gather').addEventListener('click',gather);document.getElementById('again').addEventListener('click',gather);
+window.addEventListener('resize',resize);resize();raf=requestAnimationFrame(draw);
+</script>
+</body></html>
